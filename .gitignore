@@ -1,0 +1,23 @@
+# Build outputs
+*.o
+*.obj
+*.exe
+*.out
+*.a
+*.dll
+
+# Logs and temporary files
+*.log
+*.tmp
+~$*
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local archives
+*.zip
+*.rar
+*.7z

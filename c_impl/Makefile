@@ -4,7 +4,7 @@ CC      = gcc
 CFLAGS  = -Wall -Wextra -std=c11 -g
 TARGET  = cfgpda
 
-OBJS = common.o cfg.o pda.o epsilon.o unit.o useless.o transform.o pda_to_cfg.o
+OBJS = common.o cfg.o pda.o io_utils.o epsilon.o unit.o useless.o transform.o pda_to_cfg.o
 
 .PHONY: all clean run test
 
@@ -21,6 +21,9 @@ cfg.o: cfg.c cfg.h common.h
 	$(CC) $(CFLAGS) -c $<
 
 pda.o: pda.c pda.h common.h
+	$(CC) $(CFLAGS) -c $<
+
+io_utils.o: io_utils.c io_utils.h cfg.h pda.h common.h
 	$(CC) $(CFLAGS) -c $<
 
 # 算法模块

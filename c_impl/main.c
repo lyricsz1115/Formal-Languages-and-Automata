@@ -9,6 +9,9 @@
 #include <string.h>
 #include <locale.h>
 #include "common.h"
+#include "io_utils.h"
+#include "pda_to_cfg.h"
+#include "transform.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -28,8 +31,88 @@ static void configure_console_encoding(void) {
 #endif
 }
 
+static void print_usage(const char *prog) {
+    printf("用法:\n");
+    printf("  %s all                       运行全部内置测试\n", prog);
+    printf("  %s task1                     运行任务一内置测试\n", prog);
+    printf("  %s task2                     运行任务二内置测试\n", prog);
+    printf("  %s extra                     运行额外测试\n", prog);
+    printf("  %s cfg-file <输入> [输出]     从文件读取 CFG 并化简\n", prog);
+    printf("  %s pda-file <输入> [输出]     从文件读取 PDA, 构造 CFG 并化简\n", prog);
+}
+
+static bool redirect_output_if_needed(const char *path) {
+    if (!path) return true;
+    if (!freopen(path, "w", stdout)) {
+        fprintf(stderr, "无法打开输出文件: %s\n", path);
+        return false;
+    }
+    return true;
+}
+
+static int run_cfg_file(const char *input_path, const char *output_path) {
+    CFG cfg;
+    char err[256];
+    if (!load_cfg_from_file(input_path, &cfg, err, sizeof(err))) {
+        fprintf(stderr, "读取 CFG 失败: %s\n", err);
+        return 1;
+    }
+    if (!redirect_output_if_needed(output_path)) {
+        cfg_free(&cfg);
+        return 1;
+    }
+
+    print_section("从文件读取 CFG 并执行三步变换");
+    printf("输入文件: %s\n", input_path);
+    CFG result = transform_cfg(&cfg, true);
+    cfg_print(&result, "最终 CFG");
+
+    cfg_free(&cfg);
+    cfg_free(&result);
+    return 0;
+}
+
+static int run_pda_file(const char *input_path, const char *output_path) {
+    PDA pda;
+    char err[256];
+    if (!load_pda_from_file(input_path, &pda, err, sizeof(err))) {
+        fprintf(stderr, "读取 PDA 失败: %s\n", err);
+        return 1;
+    }
+    if (!redirect_output_if_needed(output_path)) {
+        pda_free(&pda);
+        return 1;
+    }
+
+    print_section("从文件读取 PDA, 构造等价 CFG 并化简");
+    printf("输入文件: %s\n", input_path);
+    pda_print(&pda, "原始 PDA");
+    CFG cfg_from_pda = pda_to_cfg(&pda);
+    cfg_print(&cfg_from_pda, "构造的等价 CFG (变换前)");
+    CFG result = transform_cfg(&cfg_from_pda, true);
+    cfg_print(&result, "最终 CFG");
+
+    pda_free(&pda);
+    cfg_free(&cfg_from_pda);
+    cfg_free(&result);
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
     configure_console_encoding();
+
+    if (argc >= 2 && (strcmp(argv[1], "help") == 0 || strcmp(argv[1], "--help") == 0)) {
+        print_usage(argv[0]);
+        return 0;
+    }
+
+    if (argc >= 3 && strcmp(argv[1], "cfg-file") == 0) {
+        return run_cfg_file(argv[2], argc >= 4 ? argv[3] : NULL);
+    }
+
+    if (argc >= 3 && strcmp(argv[1], "pda-file") == 0) {
+        return run_pda_file(argv[2], argc >= 4 ? argv[3] : NULL);
+    }
 
     int passed = 0, failed = 0;
 
@@ -64,6 +147,11 @@ int main(int argc, char *argv[]) {
             printf("\n额外测试: 存在失败 ✗\n");
             failed++;
         }
+    }
+
+    if (passed == 0 && failed == 0) {
+        print_usage(argv[0]);
+        return 1;
     }
 
     print_section("测试结果");

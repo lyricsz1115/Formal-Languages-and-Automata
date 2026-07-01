@@ -1,0 +1,5 @@
+# 回文语言 CFG 示例
+# 生成由 a/b 构成的回文串，包含空串、单字符和多字符回文。
+
+start=S
+S -> a S a | b S b | a | b | epsilon

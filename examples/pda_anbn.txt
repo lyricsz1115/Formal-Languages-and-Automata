@@ -1,0 +1,13 @@
+# 经典语言 a^n b^n (n >= 1) 的 PDA 示例
+
+states=q0,q1
+input=a,b
+stack=A,z0
+start=q0
+bottom=z0
+
+trans q0 a z0 -> q0 A z0
+trans q0 a A  -> q0 A A
+trans q0 b A  -> q1 epsilon
+trans q1 b A  -> q1 epsilon
+trans q1 epsilon z0 -> q1 epsilon

@@ -1,0 +1,17 @@
+# 任务二示例 PDA
+# trans 格式：
+# trans 当前状态 输入符号 栈顶 -> 下一状态 压栈符号串
+# epsilon 表示空输入或空压栈。
+
+states=q0,q1
+input=a,b
+stack=B,z0
+start=q0
+bottom=z0
+
+trans q0 b z0 -> q0 B z0
+trans q0 b B  -> q0 B B
+trans q0 a B  -> q1 epsilon
+trans q1 a B  -> q1 epsilon
+trans q1 epsilon B  -> q1 epsilon
+trans q1 epsilon z0 -> q1 epsilon

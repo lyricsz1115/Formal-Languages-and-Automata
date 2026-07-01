@@ -1,0 +1,9 @@
+# 任务一示例 CFG
+# 右部符号用空格分隔；epsilon 表示空串。
+
+start=S
+S -> a | b A | B | c c D
+A -> a b B | epsilon
+B -> a A
+C -> d d C
+D -> d d d

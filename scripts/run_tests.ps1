@@ -10,7 +10,7 @@ $Exe = Join-Path $env:TEMP "cfgpda_auto_test.exe"
 
 Push-Location $Src
 try {
-    & $Compiler -Wall -Wextra -std=c11 -g common.c cfg.c pda.c io_utils.c epsilon.c unit.c useless.c transform.c pda_to_cfg.c main.c test_task1.c test_task2.c test_extra.c -o $Exe
+    & $Compiler -Wall -Wextra -std=c11 -g common.c cfg.c pda.c io_utils.c epsilon.c unit.c useless.c transform.c pda_to_cfg.c repl.c main.c test_task1.c test_task2.c test_extra.c -o $Exe
     & $Exe all
     & $Exe cfg-file (Join-Path $Root "examples/cfg_task1.txt") (Join-Path $env:TEMP "cfg_task1_output.txt")
     & $Exe cfg-file (Join-Path $Root "examples/cfg_palindrome.txt") (Join-Path $env:TEMP "cfg_palindrome_output.txt")

@@ -1,0 +1,7 @@
+# 课堂练习 CFG - 来自 ch4.2 PPT P28
+# 右部符号用空格分隔；epsilon 表示空串。
+
+start=S
+S -> A
+A -> B | b S | a
+B -> A B | epsilon

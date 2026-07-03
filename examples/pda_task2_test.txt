@@ -1,0 +1,23 @@
+# PPT 示例 PDA - 来自 ch4.5 PPT P15
+# trans 格式：
+# trans 当前状态 输入符号 栈顶 -> 下一状态 压栈符号串
+# epsilon 表示空输入或空压栈。
+
+states=q0,q1
+input=a,b
+stack=A,z0
+start=q0
+bottom=z0
+
+# δ(q0, a, z0) = {(q0, Az0)}
+trans q0 a z0 -> q0 A z0
+# δ(q0, a, A) = {(q0, AA)}
+trans q0 a A -> q0 A A
+# δ(q0, b, A) = {(q1, ε)}
+trans q0 b A -> q1 epsilon
+# δ(q1, b, A) = {(q1, ε)}
+trans q1 b A -> q1 epsilon
+# δ(q1, ε, A) = {(q1, ε)}
+trans q1 epsilon A -> q1 epsilon
+# δ(q1, ε, z0) = {(q1, ε)}
+trans q1 epsilon z0 -> q1 epsilon

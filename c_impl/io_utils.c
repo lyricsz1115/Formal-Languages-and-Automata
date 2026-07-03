@@ -49,13 +49,7 @@ static void rhs_from_text(char *text, RHS *rhs) {
     }
 }
 
-bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size) {
-    FILE *fp = fopen(path, "r");
-    if (!fp) {
-        set_err(err, err_size, "无法打开 CFG 输入文件");
-        return false;
-    }
-
+bool load_cfg_from_stream(FILE *fp, CFG *cfg, char *err, int err_size) {
     cfg_init(cfg);
     char line[1024];
     int line_no = 0;
@@ -77,7 +71,6 @@ bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size) {
         if (!arrow) { arrow = strstr(s, "→"); arrow_len = 3; }  /* → 占 3 字节 (UTF-8) */
         if (!arrow) {
             snprintf(err, (size_t)err_size, "CFG 第 %d 行缺少 ->", line_no);
-            fclose(fp);
             cfg_free(cfg);
             return false;
         }
@@ -88,7 +81,6 @@ bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size) {
         char *rhs_text = trim(rhs_start);
         if (*lhs == '\0') {
             snprintf(err, (size_t)err_size, "CFG 第 %d 行左部为空", line_no);
-            fclose(fp);
             cfg_free(cfg);
             return false;
         }
@@ -106,7 +98,6 @@ bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size) {
         }
     }
 
-    fclose(fp);
     if (!cfg->S) {
         set_err(err, err_size, "CFG 文件中没有产生式或 start");
         cfg_free(cfg);
@@ -116,13 +107,18 @@ bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size) {
     return true;
 }
 
-bool load_pda_from_file(const char *path, PDA *pda, char *err, int err_size) {
+bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size) {
     FILE *fp = fopen(path, "r");
     if (!fp) {
-        set_err(err, err_size, "无法打开 PDA 输入文件");
+        set_err(err, err_size, "无法打开 CFG 输入文件");
         return false;
     }
+    bool ok = load_cfg_from_stream(fp, cfg, err, err_size);
+    fclose(fp);
+    return ok;
+}
 
+bool load_pda_from_stream(FILE *fp, PDA *pda, char *err, int err_size) {
     pda_init(pda);
     char line[1024];
     int line_no = 0;
@@ -171,7 +167,6 @@ bool load_pda_from_file(const char *path, PDA *pda, char *err, int err_size) {
             if (count < 7 || strcmp(tokens[4], "->") != 0) {
                 snprintf(err, (size_t)err_size,
                          "PDA 第 %d 行 trans 格式应为: trans q a X -> p push", line_no);
-                fclose(fp);
                 pda_free(pda);
                 return false;
             }
@@ -191,16 +186,25 @@ bool load_pda_from_file(const char *path, PDA *pda, char *err, int err_size) {
         }
 
         snprintf(err, (size_t)err_size, "PDA 第 %d 行无法识别", line_no);
-        fclose(fp);
         pda_free(pda);
         return false;
     }
 
-    fclose(fp);
     if (pda->Q.count == 0 || pda->Gamma.count == 0 || !pda->q0 || !pda->z0) {
         set_err(err, err_size, "PDA 文件缺少 states/stack/start/bottom");
         pda_free(pda);
         return false;
     }
     return true;
+}
+
+bool load_pda_from_file(const char *path, PDA *pda, char *err, int err_size) {
+    FILE *fp = fopen(path, "r");
+    if (!fp) {
+        set_err(err, err_size, "无法打开 PDA 输入文件");
+        return false;
+    }
+    bool ok = load_pda_from_stream(fp, pda, err, err_size);
+    fclose(fp);
+    return ok;
 }

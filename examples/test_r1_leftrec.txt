@@ -1,0 +1,3 @@
+# R1: 左递归深度文法
+start=S
+S -> a | S S | S S S

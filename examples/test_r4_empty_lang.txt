@@ -1,0 +1,3 @@
+# R4: 纯空语言 — 仅含 ε
+start=S
+S -> epsilon

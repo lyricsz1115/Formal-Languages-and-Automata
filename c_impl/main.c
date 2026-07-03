@@ -11,6 +11,7 @@
 #include "common.h"
 #include "io_utils.h"
 #include "pda_to_cfg.h"
+#include "repl.h"
 #include "transform.h"
 
 #ifdef _WIN32
@@ -101,6 +102,11 @@ static int run_pda_file(const char *input_path, const char *output_path) {
 int main(int argc, char *argv[]) {
     configure_console_encoding();
 
+    /* 无参数 → 进入交互式 REPL 模式 */
+    if (argc <= 1) {
+        return repl_run();
+    }
+
     if (argc >= 2 && (strcmp(argv[1], "help") == 0 || strcmp(argv[1], "--help") == 0)) {
         print_usage(argv[0]);
         return 0;
@@ -116,7 +122,7 @@ int main(int argc, char *argv[]) {
 
     int passed = 0, failed = 0;
 
-    if (argc <= 1 || strcmp(argv[1], "task1") == 0 || strcmp(argv[1], "all") == 0) {
+    if (strcmp(argv[1], "task1") == 0 || strcmp(argv[1], "all") == 0) {
         print_section("任务一: 上下文无关文法变换算法");
         if (test_task1_main() == 0) {
             printf("\n任务一测试: 通过 \n");
@@ -127,7 +133,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    if (argc <= 1 || strcmp(argv[1], "task2") == 0 || strcmp(argv[1], "all") == 0) {
+    if (strcmp(argv[1], "task2") == 0 || strcmp(argv[1], "all") == 0) {
         print_section("任务二: PDA → CFG 构造与变换");
         if (test_task2_main() == 0) {
             printf("\n任务二测试: 通过 \n");
@@ -138,7 +144,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    if (argc <= 1 || strcmp(argv[1], "extra") == 0 || strcmp(argv[1], "all") == 0) {
+    if (strcmp(argv[1], "extra") == 0 || strcmp(argv[1], "all") == 0) {
         print_section("额外测试: 边界情况与模块验证");
         if (test_extra_main() == 0) {
             printf("\n额外测试: 全部通过 \n");

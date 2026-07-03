@@ -4,7 +4,7 @@ CC      = gcc
 CFLAGS  = -Wall -Wextra -std=c11 -g
 TARGET  = cfgpda
 
-OBJS = common.o cfg.o pda.o io_utils.o epsilon.o unit.o useless.o transform.o pda_to_cfg.o
+OBJS = common.o cfg.o pda.o io_utils.o epsilon.o unit.o useless.o transform.o pda_to_cfg.o repl.o
 
 .PHONY: all clean run test
 
@@ -49,7 +49,10 @@ test_task1.o: test_task1.c cfg.h transform.h
 test_task2.o: test_task2.c pda.h pda_to_cfg.h transform.h
 	$(CC) $(CFLAGS) -c $<
 
-main.o: main.c
+main.o: main.c repl.h
+	$(CC) $(CFLAGS) -c $<
+
+repl.o: repl.c repl.h io_utils.h cfg.h pda.h transform.h pda_to_cfg.h common.h
 	$(CC) $(CFLAGS) -c $<
 
 test_extra.o: test_extra.c cfg.h pda.h transform.h pda_to_cfg.h epsilon.h unit.h useless.h

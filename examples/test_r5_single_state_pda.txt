@@ -1,0 +1,9 @@
+# R5: 单状态 PDA
+states=q0
+input=a,b
+stack=Z,z0
+start=q0
+bottom=z0
+trans q0 a z0 -> q0 Z z0
+trans q0 b Z -> q0 epsilon
+trans q0 epsilon z0 -> q0 epsilon

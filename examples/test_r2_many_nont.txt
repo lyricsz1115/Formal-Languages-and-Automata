@@ -1,0 +1,11 @@
+# R2: 大量非终结符 + 单产生式链
+start=S
+S -> A | B | C | D | E | F
+A -> a
+B -> b
+C -> c
+D -> d
+E -> e
+F -> f
+G -> g
+H -> h

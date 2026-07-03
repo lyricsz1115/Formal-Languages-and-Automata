@@ -1,0 +1,6 @@
+# R3: 嵌套可空 — 2³=8 种子集枚举
+start=S
+S -> A B C
+A -> a | epsilon
+B -> b | epsilon
+C -> c | epsilon

@@ -1,0 +1,7 @@
+# 格式错误: trans 行缺少 ->
+states=q0,q1
+input=a,b
+stack=Z,z0
+start=q0
+bottom=z0
+trans q0 a z0 q0 Z z0

@@ -7,7 +7,6 @@
 #include "epsilon.h"
 #include "unit.h"
 #include "useless.h"
-#include <assert.h>
 #include <string.h>
 
 /* ================================================================
@@ -60,12 +59,12 @@ static int count_total_productions(const CFG *cfg) {
 }
 
 #define CHECK(cond, msg) do { \
-    if (!(cond)) { printf("  ✗ 失败: %s\n", msg); return 1; } \
+    if (!(cond)) { printf(" 失败: %s\n", msg); return 1; } \
 } while(0)
 
 /* 测试函数返回 0 表示成功，返回 1 表示失败；
    CHECK/PASS 宏让每个用例保持短小，失败时能直接打印原因。 */
-#define PASS() do { printf("  ✓ 通过\n"); return 0; } while(0)
+#define PASS() do { printf(" 通过\n"); return 0; } while(0)
 
 /* ================================================================
    任务一 测试用例 — CFG 变换
@@ -429,12 +428,12 @@ static int test_t2_required(void) {
     pda.q0 = strdup("q0");
     pda.z0 = strdup("z0");
 
-    pda_add_trans(&pda, "q0", "b", "z0", "q0", "Bz0");
-    pda_add_trans(&pda, "q0", "b", "B",  "q0", "BB");
-    pda_add_trans(&pda, "q0", "a", "B",  "q1", "");
-    pda_add_trans(&pda, "q1", "a", "B",  "q1", "");
-    pda_add_trans(&pda, "q1", "",  "B",  "q1", "");
-    pda_add_trans(&pda, "q1", "",  "z0", "q1", "");
+    pda_add_trans(&pda, "q0", "b", "z0", "q0", (const char*[]){"B", "z0"}, 2);
+    pda_add_trans(&pda, "q0", "b", "B",  "q0", (const char*[]){"B", "B"}, 2);
+    pda_add_trans(&pda, "q0", "a", "B",  "q1", NULL, 0);
+    pda_add_trans(&pda, "q1", "a", "B",  "q1", NULL, 0);
+    pda_add_trans(&pda, "q1", "",  "B",  "q1", NULL, 0);
+    pda_add_trans(&pda, "q1", "",  "z0", "q1", NULL, 0);
 
     CFG cfg_from_pda = pda_to_cfg(&pda);
     CFG result = transform_cfg(&cfg_from_pda, false);
@@ -472,11 +471,11 @@ static int test_t2_simple_aplus(void) {
     pda.q0 = strdup("q0");
     pda.z0 = strdup("z0");
 
-    pda_add_trans(&pda, "q0", "a", "z0", "q0", "Az0");
-    pda_add_trans(&pda, "q0", "a", "A",  "q0", "AA");
-    pda_add_trans(&pda, "q0", "",  "A",  "q1", "");
-    pda_add_trans(&pda, "q1", "",  "A",  "q1", "");
-    pda_add_trans(&pda, "q1", "",  "z0", "q1", "");
+    pda_add_trans(&pda, "q0", "a", "z0", "q0", (const char*[]){"A", "z0"}, 2);
+    pda_add_trans(&pda, "q0", "a", "A",  "q0", (const char*[]){"A", "A"}, 2);
+    pda_add_trans(&pda, "q0", "",  "A",  "q1", NULL, 0);
+    pda_add_trans(&pda, "q1", "",  "A",  "q1", NULL, 0);
+    pda_add_trans(&pda, "q1", "",  "z0", "q1", NULL, 0);
 
     pda_print(&pda, "T2-2 原始 PDA");
 
@@ -516,8 +515,8 @@ static int test_t2_push3(void) {
     pda.q0 = strdup("q0");
     pda.z0 = strdup("z0");
 
-    pda_add_trans(&pda, "q0", "a", "z0", "q0", "ABz0");
-    pda_add_trans(&pda, "q0", "",  "z0", "q1", "");
+    pda_add_trans(&pda, "q0", "a", "z0", "q0", (const char*[]){"A", "B", "z0"}, 3);
+    pda_add_trans(&pda, "q0", "",  "z0", "q1", NULL, 0);
 
     pda_print(&pda, "T2-3 原始 PDA");
 
@@ -558,11 +557,11 @@ static int test_t2_anbn(void) {
     pda.q0 = strdup("q0");
     pda.z0 = strdup("z0");
 
-    pda_add_trans(&pda, "q0", "a", "z0", "q0", "Az0");
-    pda_add_trans(&pda, "q0", "a", "A",  "q0", "AA");
-    pda_add_trans(&pda, "q0", "b", "A",  "q1", "");
-    pda_add_trans(&pda, "q1", "b", "A",  "q1", "");
-    pda_add_trans(&pda, "q1", "",  "z0", "q1", "");
+    pda_add_trans(&pda, "q0", "a", "z0", "q0", (const char*[]){"A", "z0"}, 2);
+    pda_add_trans(&pda, "q0", "a", "A",  "q0", (const char*[]){"A", "A"}, 2);
+    pda_add_trans(&pda, "q0", "b", "A",  "q1", NULL, 0);
+    pda_add_trans(&pda, "q1", "b", "A",  "q1", NULL, 0);
+    pda_add_trans(&pda, "q1", "",  "z0", "q1", NULL, 0);
 
     pda_print(&pda, "T2-4 原始 PDA (aⁿbⁿ)");
 

@@ -1,7 +1,4 @@
-/* io_utils.c — 简单文本输入解析
-
-   本模块不是为了实现复杂语法解析器，而是提供作业演示和 GitHub
-   复现时够用的文本输入功能。解析失败时通过 err 返回原因。 */
+/* io_utils.c — CFG/PDA 文本输入解析。解析失败时通过 err 返回原因。 */
 
 #include "io_utils.h"
 #include <ctype.h>
@@ -21,11 +18,7 @@ static char *trim(char *s) {
 }
 
 static bool is_epsilon_token(const char *s) {
-    return strcmp(s, "epsilon") == 0 ||
-           strcmp(s, "eps") == 0 ||
-           strcmp(s, "ε") == 0 ||
-           strcmp(s, "@") == 0 ||
-           strcmp(s, "_") == 0;
+    return strcmp(s, "epsilon") == 0 || strcmp(s, "ε") == 0;
 }
 
 static void strip_comment(char *line) {
@@ -80,7 +73,8 @@ bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size) {
         }
 
         char *arrow = strstr(s, "->");
-        if (!arrow) arrow = strstr(s, "→");
+        int arrow_len = 2;
+        if (!arrow) { arrow = strstr(s, "→"); arrow_len = 3; }  /* → 占 3 字节 (UTF-8) */
         if (!arrow) {
             snprintf(err, (size_t)err_size, "CFG 第 %d 行缺少 ->", line_no);
             fclose(fp);
@@ -88,7 +82,6 @@ bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size) {
             return false;
         }
 
-        int arrow_len = (arrow[0] == '-' && arrow[1] == '>') ? 2 : (int)strlen("→");
         char *rhs_start = arrow + arrow_len;
         *arrow = '\0';
         char *lhs = trim(s);
@@ -121,15 +114,6 @@ bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size) {
     }
     cfg_recompute_vt(cfg);
     return true;
-}
-
-static void concat_push_tokens(char **tokens, int start, int count, char *out, int out_size) {
-    out[0] = '\0';
-    if (start >= count || is_epsilon_token(tokens[start])) return;
-    for (int i = start; i < count; i++) {
-        if (is_epsilon_token(tokens[i])) continue;
-        strncat(out, tokens[i], (size_t)out_size - strlen(out) - 1);
-    }
 }
 
 bool load_pda_from_file(const char *path, PDA *pda, char *err, int err_size) {
@@ -193,9 +177,16 @@ bool load_pda_from_file(const char *path, PDA *pda, char *err, int err_size) {
             }
 
             const char *input = is_epsilon_token(tokens[2]) ? "" : tokens[2];
-            char push_buf[512];
-            concat_push_tokens(tokens, 6, count, push_buf, sizeof(push_buf));
-            pda_add_trans(pda, tokens[1], input, tokens[3], tokens[5], push_buf);
+
+            /* push 符号已按空格分好词，逐个收集，跳过 ε 记号 */
+            const char *push_syms[64];
+            int push_count = 0;
+            for (int i = 6; i < count; i++)
+                if (!is_epsilon_token(tokens[i]))
+                    push_syms[push_count++] = tokens[i];
+
+            pda_add_trans(pda, tokens[1], input, tokens[3], tokens[5],
+                          push_syms, push_count);
             continue;
         }
 

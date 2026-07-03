@@ -12,7 +12,7 @@
      S -> a | b A | B | c c D
      A -> a b B | epsilon
 
-   约定：右部符号用空格分隔；epsilon/eps/ε/@ 表示空串。 */
+   约定：右部符号用空格分隔；epsilon 或 ε 表示空串。 */
 bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size);
 
 /* 从文本文件读取 PDA。
@@ -26,7 +26,7 @@ bool load_cfg_from_file(const char *path, CFG *cfg, char *err, int err_size);
      trans q0 a B -> q1 epsilon
 
    trans 行含义：trans 当前状态 输入符号 栈顶 -> 下一状态 压栈符号串。
-   输入符号和压栈符号串都可写 epsilon/eps/ε/@ 表示空。 */
+   输入符号和压栈符号串都可写 epsilon 或 ε 表示空。 */
 bool load_pda_from_file(const char *path, PDA *pda, char *err, int err_size);
 
 #endif

@@ -119,10 +119,10 @@ int main(int argc, char *argv[]) {
     if (argc <= 1 || strcmp(argv[1], "task1") == 0 || strcmp(argv[1], "all") == 0) {
         print_section("任务一: 上下文无关文法变换算法");
         if (test_task1_main() == 0) {
-            printf("\n任务一测试: 通过 ✓\n");
+            printf("\n任务一测试: 通过 \n");
             passed++;
         } else {
-            printf("\n任务一测试: 失败 ✗\n");
+            printf("\n任务一测试: 失败 \n");
             failed++;
         }
     }
@@ -130,10 +130,10 @@ int main(int argc, char *argv[]) {
     if (argc <= 1 || strcmp(argv[1], "task2") == 0 || strcmp(argv[1], "all") == 0) {
         print_section("任务二: PDA → CFG 构造与变换");
         if (test_task2_main() == 0) {
-            printf("\n任务二测试: 通过 ✓\n");
+            printf("\n任务二测试: 通过 \n");
             passed++;
         } else {
-            printf("\n任务二测试: 失败 ✗\n");
+            printf("\n任务二测试: 失败 \n");
             failed++;
         }
     }
@@ -141,10 +141,10 @@ int main(int argc, char *argv[]) {
     if (argc <= 1 || strcmp(argv[1], "extra") == 0 || strcmp(argv[1], "all") == 0) {
         print_section("额外测试: 边界情况与模块验证");
         if (test_extra_main() == 0) {
-            printf("\n额外测试: 全部通过 ✓\n");
+            printf("\n额外测试: 全部通过 \n");
             passed++;
         } else {
-            printf("\n额外测试: 存在失败 ✗\n");
+            printf("\n额外测试: 存在失败 \n");
             failed++;
         }
     }

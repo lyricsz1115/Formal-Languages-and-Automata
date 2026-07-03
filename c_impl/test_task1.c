@@ -2,7 +2,11 @@
 
 #include "cfg.h"
 #include "transform.h"
-#include <assert.h>
+
+/* 条件不成立就打印原因并返回 1（失败），与 test_extra.c 的风格一致。 */
+#define CHECK(cond, msg) do { \
+    if (!(cond)) { printf("  ✗ 失败: %s\n", msg); return 1; } \
+} while(0)
 
 static CFG build_test_grammar(void) {
     /* 作业要求中的任务一样例。该文法同时包含：
@@ -66,26 +70,24 @@ static CFG build_test_grammar(void) {
     return cfg;
 }
 
-static void verify(const CFG *cfg) {
-    /* 这里验证结构性质，而不是强行比较输出顺序。
-       产生式去重/遍历顺序变化时，结构性质仍能稳定说明算法正确。 */
-    /* 验证无 ε 产生式 */
-    for (int i = 0; i < cfg->prod_count; i++) {
-        for (int j = 0; j < cfg->prods[i].rhs_count; j++) {
-            assert(!rhs_is_epsilon(&cfg->prods[i].rhs_list[j]));
-        }
-    }
-    /* 验证无单产生式 */
-    for (int i = 0; i < cfg->prod_count; i++) {
+/* 验证结构性质而非比较输出顺序：去重/遍历顺序变化时仍能稳定判定正确性。
+   返回 0 表示全部通过，返回 1 表示有一项不满足。 */
+static int verify(const CFG *cfg) {
+    for (int i = 0; i < cfg->prod_count; i++)
+        for (int j = 0; j < cfg->prods[i].rhs_count; j++)
+            CHECK(!rhs_is_epsilon(&cfg->prods[i].rhs_list[j]), "应无 ε 产生式");
+
+    for (int i = 0; i < cfg->prod_count; i++)
         for (int j = 0; j < cfg->prods[i].rhs_count; j++) {
             RHS *r = &cfg->prods[i].rhs_list[j];
-            assert(!(r->count == 1 && sv_contains((StrVec *)&cfg->V, r->items[0])));
+            CHECK(!(r->count == 1 && sv_contains((StrVec *)&cfg->V, r->items[0])),
+                  "应无单产生式");
         }
-    }
-    /* 验证 C 已消除 */
-    assert(!sv_contains((StrVec *)&cfg->V, "C"));
 
-    printf("\n✓ 所有验证通过: 最终文法不含 ε产生式、单产生式、无用符号\n");
+    CHECK(!sv_contains((StrVec *)&cfg->V, "C"), "无用符号 C 应被消除");
+
+    printf("\n ✓ 所有验证通过: 最终文法不含 ε产生式、单产生式、无用符号\n");
+    return 0;
 }
 
 int test_task1_main(void) {
@@ -97,9 +99,9 @@ int test_task1_main(void) {
     print_subsection("变换完成 - 最终结果");
     cfg_print(&result, "最终 CFG");
 
-    verify(&result);
+    int rc = verify(&result);
 
     cfg_free(&cfg);
     cfg_free(&result);
-    return 0;
+    return rc;
 }
